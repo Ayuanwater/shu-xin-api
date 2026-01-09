@@ -1,40 +1,29 @@
-import type { DecisionResponse } from "./schemas.js";
+import type { DecisionRequest, DecisionResponse } from "./schemas.js";
 
-export function fallbackCards(input: {
-  text: string;
-  userState: string | undefined;
-  reason?: string;
-}): DecisionResponse {
-  const { text, userState, reason } = input;
+export function fallbackResponse(req: DecisionRequest): DecisionResponse {
+  const { text, context } = req;
+  const state = context.state || "不太确定";
+  const category = context.category || "其他/说不清";
 
   return {
     cards: [
       {
         title: "我听到的是",
-        content: `你刚才说：“${text}”。我也听到你现在感觉：${userState || "有点难受/不确定"}。`,
+        content: `你刚才说：“${text.slice(0, 200)}${text.length > 200 ? "…" : ""}”。我理解你现在感觉「${state}」，事情大概属于「${category}」。`,
       },
       {
-        title: "先做一件最小的事",
-        content:
-          "先把事情从“要一次想完”变成“下一步做什么”。你可以先确认：这件事最晚什么时候必须处理？（哪怕只是一句：今天/明天/本周）",
-      },
-      {
-        title: "把压力拆小一点",
+        title: "先把问题拆成三块",
         items: [
-          "把“必须做”写成 1 条（越短越好）",
-          "把“可以晚点做”写成 1 条",
-          "把“我还不知道的”写成 1 条（比如：金额/截止时间/对方回复）",
+          "这件事最晚什么时候必须处理？（截止时间）",
+          "现在最卡住的是信息不足、钱不足，还是情绪压力太大？",
+          "如果只能先做一步，最小可行的一步是什么？",
         ],
       },
-      ...(reason
-        ? [
-            {
-              title: "为什么我先给你通用版本",
-              content:
-                "我这次没有强行给出很具体的路线，是因为信息还不够稳定（或网络/系统忙）。等你补一句最关键的信息，我们再继续往下捋。",
-            },
-          ]
-        : []),
+      {
+        title: "一个温和的下一步",
+        content:
+          "如果你现在压力很大，可以先暂停 2 分钟：喝口水、做 3 次慢呼吸，然后只做“收集信息/写下选项”这一步，不急着做最终决定。",
+      },
     ],
   };
 }
